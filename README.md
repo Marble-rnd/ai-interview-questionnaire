@@ -29,6 +29,11 @@ Your service sits in the middle. Everything around it is simulated, and it behav
 | **Drafting service** | You send answers and get a `draftRequestId` back at once. The documents arrive later by callback. | **1–2 minutes**. Callbacks can **repeat** and arrive **out of order** |
 | **Attorney notifier** | "Draft ready" email or push to the attorney | You decide when to call it |
 
+## Deployment
+
+The Answers service runs on Kubernetes, scaled by a horizontal pod autoscaler. Several replicas run at the same time, any replica can receive any request or callback, and replicas are added and removed as load changes.
+
+The tests run one instance of your service. Production runs many.
 
 ## What you build
 
@@ -36,13 +41,13 @@ The inputs above are given: they are simulated in the repo, and you don't build 
 
 | Part | What it covers |
 |---|---|
-| **Answer store** | Your data model for the answers, in memory. |
+| **Answer store** | Your data model for the answers, and where you store it. |
 | **Writes from three sources** | Handle client saves, AI suggestions and attorney edits. |
 | **Questionnaire flow** | Submit, send answers back to the client, resubmit. What the client can edit at each step. |
 | **Draft orchestration** | When to ask the drafting service for a draft, what to do with its callbacks, which draft the attorney sees, and when to tell the attorney it is ready. |
 | **Two read views** | What the client sees, and what the attorney sees. |
 
-Out of scope: HTTP, a database, auth, real PDFs and a UI. The service is a module that the tests call directly.
+Out of scope: HTTP, auth, real PDFs and a UI. The service is a module that the tests call directly.
 
 ## Pick a language
 
@@ -77,7 +82,8 @@ All tests start red. After every event, the world also checks two promises to th
 ## Rules
 
 - Use the injected `clock` for time and timers. Real timers never fire in the tests.
-- Keep state in memory. No database is needed.
+- Store the data in whatever you choose. You may install and run any database here; Docker is available. Be ready to explain the choice.
+- Each test creates a new service and passes it `namespace`, a name unique to that test. If you store data outside the process, use it to keep tests apart (for example as a schema or key prefix), and release connections in `close()`.
 - Don't change the fakes or the tests unless we agree on it.
 - Explain your choices as you go. We care about your reasoning as much as about green tests.
 

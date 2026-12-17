@@ -10,7 +10,7 @@ uv run pytest tests/test_races.py    # races only
 uv run pytest -m "not stretch"       # skip the stretch tests
 ```
 
-The service is synchronous: the races come from the order of deliveries on the virtual clock, not from threads.
+The service is synchronous: the races come from the order of deliveries on the virtual clock, not from threads. If you use a database, use a synchronous driver (for example `sqlite3`, `psycopg`, `pymongo`, `redis`). Add packages with `uv add`.
 
 ## Layout
 

@@ -232,6 +232,9 @@ class AnswersService(Protocol):
     def get_client_view(self, case_id: CaseId) -> ClientView: ...
     def get_attorney_view(self, case_id: CaseId) -> AttorneyView: ...
 
+    # Optional: def close(self) -> None. Called when a test ends, for example to
+    # release connections. Not part of the protocol, so it may be left out.
+
 
 @dataclass
 class ServiceDeps:
@@ -239,3 +242,7 @@ class ServiceDeps:
     drafting: DraftingClient
     notifier: AttorneyNotifier
     questionnaire: Questionnaire
+    # A name unique to this test run, safe to use in identifiers ([a-z0-9_]).
+    # Each test creates a new service; if you store data outside the process,
+    # use this to keep one test's data apart from another's.
+    namespace: str

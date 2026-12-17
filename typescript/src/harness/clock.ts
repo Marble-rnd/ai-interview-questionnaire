@@ -5,6 +5,11 @@ import type { Clock, TimerHandle } from '../contracts.js';
  * `advance(ms)` or `settle()`. Events run in time order (ties: in the order
  * they were scheduled), so every test run is the same.
  *
+ * Each event runs to completion before the next one starts, including any real
+ * I/O it waits on (a database call, for example). Virtual time stands still
+ * meanwhile. So a handler may await I/O, but must not await the virtual clock
+ * itself: schedule later work with `setTimeout` instead.
+ *
  * Harness code only. The service sees it through the `Clock` interface.
  */
 
@@ -21,7 +26,8 @@ export class VirtualClock implements Clock {
   private current: number;
   private nextId = 1;
   private queue: ScheduledEvent[] = [];
-  private inFlight: Promise<unknown>[] = [];
+  /** Real-time limit for one event, so a handler that waits on the virtual clock fails clearly. */
+  eventTimeoutMs = 10_000;
   private errors: unknown[] = [];
   private afterEventHooks: Array<(label: string) => Promise<void>> = [];
   readonly log: string[] = [];
@@ -83,8 +89,6 @@ export class VirtualClock implements Clock {
       }
       return true;
     });
-    await Promise.allSettled(this.inFlight);
-    this.inFlight = [];
     this.throwIfErrors();
   }
 
@@ -101,23 +105,40 @@ export class VirtualClock implements Clock {
       const event = this.queue.shift()!;
       this.current = Math.max(this.current, event.at);
       this.log.push(`${this.stamp()} ${event.label}`);
-      let result: unknown;
       try {
-        result = event.fn();
+        await this.runToCompletion(event);
       } catch (error) {
         this.errors.push(error);
-      }
-      if (result instanceof Promise) {
-        const tracked = result.catch((error: unknown) => {
-          this.errors.push(error);
-        });
-        this.inFlight.push(tracked);
       }
       await this.flush();
       for (const hook of this.afterEventHooks) {
         await hook(event.label);
       }
       this.throwIfErrors();
+    }
+  }
+
+  private async runToCompletion(event: ScheduledEvent): Promise<void> {
+    const result = event.fn();
+    if (!(result instanceof Promise)) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () =>
+          reject(
+            new Error(
+              `"${event.label}" did not finish within ${this.eventTimeoutMs / 1000}s of real time. ` +
+                'A handler may wait on I/O, but not on the virtual clock: schedule later work with ' +
+                'clock.setTimeout instead of awaiting it.',
+            ),
+          ),
+        this.eventTimeoutMs,
+      );
+    });
+    try {
+      await Promise.race([result, limit]);
+    } finally {
+      clearTimeout(timer);
     }
   }
 

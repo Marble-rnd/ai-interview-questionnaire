@@ -11,6 +11,8 @@ npm run test:watch    # re-run on save
 npm run typecheck
 ```
 
+Each event runs to completion before the next one, including any real I/O it waits on, so a database driver works as usual. Don't await the virtual clock inside a handler; schedule later work with `clock.setTimeout`. Add packages with `npm install`.
+
 ## Layout
 
 ```

@@ -13,10 +13,11 @@ import {
  */
 
 let w: World;
-beforeEach(() => {
-  w = createWorld();
+beforeEach(async () => {
+  w = await createWorld();
 });
-afterEach(() => {
+afterEach(async () => {
+  await w.close();
   expect(w.violations, 'invariant violations').toEqual([]);
 });
 

@@ -11,7 +11,7 @@ import type { AnswersService, ServiceDeps } from './contracts.js';
  *
  * Rules of the harness:
  *   - Use deps.clock for time and timers (no Date.now / setTimeout).
- *   - Store state however you like (in memory is fine for this exercise).
+ *   - Each test calls this once. It may be async (return a Promise).
  *   - Split this file into modules if it helps.
  */
 export function createAnswersService(deps: ServiceDeps): AnswersService {

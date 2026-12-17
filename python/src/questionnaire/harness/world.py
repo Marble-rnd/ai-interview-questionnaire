@@ -11,6 +11,9 @@ The world also checks two invariants after every event:
 
 from __future__ import annotations
 
+import itertools
+import os
+import secrets
 from collections.abc import Callable
 from typing import Any
 
@@ -32,6 +35,9 @@ from questionnaire.harness.data import load_case, load_questionnaire
 from questionnaire.harness.drafting import FakeDraftingService, render_draft
 from questionnaire.harness.network import FakeNetwork
 from questionnaire.service import create_answers_service
+
+
+_world_counter = itertools.count(1)
 
 
 class _Notifier:
@@ -95,8 +101,13 @@ class World:
         self.notices: list[dict[str, str]] = []  # "draft ready" notices the attorney received
 
         self.drafting = FakeDraftingService(self.clock, self.questionnaire)
+        self.namespace = f"t{os.getpid()}_{next(_world_counter)}_{secrets.token_hex(3)}"
         deps = ServiceDeps(
-            clock=self.clock, drafting=self.drafting, notifier=_Notifier(self), questionnaire=self.questionnaire
+            clock=self.clock,
+            drafting=self.drafting,
+            notifier=_Notifier(self),
+            questionnaire=self.questionnaire,
+            namespace=self.namespace,
         )
         self.service = (create_service or create_answers_service)(deps)
         self.drafting.connect(self.service.handle_draft_callback)
@@ -115,6 +126,12 @@ class World:
                 f'{self.clock.stamp()} after "{after}": draft {draft["draft_request_id"]} is marked '
                 "current but was not built from the answers on screen"
             )
+
+    def close(self) -> None:
+        """Ends the test: lets the service release what it holds (an optional close())."""
+        close = getattr(self.service, "close", None)
+        if callable(close):
+            close()
 
     def client_view(self) -> ClientView:
         return self.service.get_client_view(self.case_id)

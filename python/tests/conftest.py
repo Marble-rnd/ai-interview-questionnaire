@@ -11,5 +11,8 @@ from questionnaire.harness.world import World, create_world
 def w() -> Iterator[World]:
     """A fresh world per test. After the test, the world's invariants must hold."""
     world = create_world()
-    yield world
+    try:
+        yield world
+    finally:
+        world.close()
     assert world.violations == [], "invariant violations:\n" + "\n".join(world.violations)

@@ -25,7 +25,11 @@ import { FakeNetwork } from './network.js';
  *   1. If the attorney view says the draft is current, the draft matches the answers shown.
  *   2. A "draft ready" notice is only sent for the draft the attorney sees, while it is current.
  */
-export function createWorld(options: { createService?: (deps: ServiceDeps) => AnswersService } = {}) {
+let worldCounter = 0;
+
+export async function createWorld(
+  options: { createService?: (deps: ServiceDeps) => AnswersService | Promise<AnswersService> } = {},
+) {
   const clock = new VirtualClock();
   const questionnaire = loadQuestionnaire();
   const caseData = loadCase();
@@ -52,8 +56,10 @@ export function createWorld(options: { createService?: (deps: ServiceDeps) => An
   };
 
   const drafting = new FakeDraftingService(clock, questionnaire);
-  const deps: ServiceDeps = { clock, drafting, notifier, questionnaire };
-  service = (options.createService ?? createAnswersService)(deps);
+  worldCounter += 1;
+  const namespace = `t${process.pid}_${worldCounter}_${Math.random().toString(36).slice(2, 8)}`;
+  const deps: ServiceDeps = { clock, drafting, notifier, questionnaire, namespace };
+  service = await (options.createService ?? createAnswersService)(deps);
   drafting.connect((callback) => service.handleDraftCallback(callback));
 
   const network = new FakeNetwork(clock);
@@ -96,6 +102,11 @@ export function createWorld(options: { createService?: (deps: ServiceDeps) => An
   };
 
   return {
+    namespace,
+    /** Ends the test: lets the service release what it holds (see AnswersService.close). */
+    close: async () => {
+      await service.close?.();
+    },
     caseId,
     caseData,
     questionnaire,
@@ -118,4 +129,4 @@ export function createWorld(options: { createService?: (deps: ServiceDeps) => An
   };
 }
 
-export type World = ReturnType<typeof createWorld>;
+export type World = Awaited<ReturnType<typeof createWorld>>;

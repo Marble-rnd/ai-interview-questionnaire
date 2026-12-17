@@ -8,7 +8,7 @@ Inputs (see contracts.py):
 
 Rules of the harness:
   - Use deps.clock for time and timers (no time.time(), no threads, no asyncio sleeps).
-  - Store state however you like (in memory is fine for this exercise).
+  - Each test calls create_answers_service once.
   - Split this module into several if it helps.
 """
 
