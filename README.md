@@ -12,7 +12,7 @@ The three answer sources and the drafting service are fixed. You can't design th
 
 | Phase | Time | What you do |
 |---|---|---|
-| Design | ~30 min | On the whiteboard: both user journeys, the data model, what can go wrong. No code. |
+| Design | ~30 min | Both user journeys, the data model, what can go wrong. No code. Show it any way you like: a whiteboard, a diagram tool, an HTML or Markdown file (AI help is fine), or just talk it through. |
 | Build with AI | ~45 min | Build your design in this repo and make the tests pass. Use any AI coding tool you like. We want to see how you steer it. |
 | Change | ~25 min | We give you a new requirement. You adapt the design and the code. |
 
