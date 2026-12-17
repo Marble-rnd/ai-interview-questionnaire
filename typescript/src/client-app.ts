@@ -27,6 +27,9 @@ export class ClientApp {
   readonly responses: Array<{ kind: 'autosave' | 'submit'; questionId?: QuestionId; result: WriteResult }> = [];
 
   private pending = new Map<QuestionId, TimerHandle>();
+  /** Orders this app's saves for the server. A retry reuses the request, so it keeps its number. */
+  private seq = 0;
+  private submits = 0;
 
   constructor(
     private readonly caseId: CaseId,
@@ -47,14 +50,17 @@ export class ClientApp {
 
   /** The client taps "Submit". */
   submit(): void {
-    const request: SubmitRequest = { caseId: this.caseId };
+    this.submits += 1;
+    const submissionId = `${this.caseId}-${this.submits}-${Math.random().toString(36).slice(2, 8)}`;
+    const request: SubmitRequest = { caseId: this.caseId, submissionId };
     void this.transport.submit(request).then((results) => {
       for (const result of results) this.responses.push({ kind: 'submit', result });
     });
   }
 
   private saveNow(questionId: QuestionId, value: AnswerValue): void {
-    const request: AutoSaveRequest = { caseId: this.caseId, questionId, value };
+    this.seq += 1;
+    const request: AutoSaveRequest = { caseId: this.caseId, questionId, value, clientSeq: this.seq };
     void this.transport.autoSave(request).then((results) => {
       for (const result of results) this.responses.push({ kind: 'autosave', questionId, result });
     });

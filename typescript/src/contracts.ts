@@ -18,11 +18,19 @@ export interface AutoSaveRequest {
   caseId: CaseId;
   questionId: QuestionId;
   value: AnswerValue;
+  /**
+   * Increases per client app instance; assigned when the save is sent (after the debounce).
+   * A retry carries the same value. The server ignores a save whose clientSeq is not higher
+   * than the last one it applied to that question.
+   */
+  clientSeq: number;
 }
 
 /** Sent when the client taps "Submit" (first time, or after fixing sent-back answers). */
 export interface SubmitRequest {
   caseId: CaseId;
+  /** One per tap on Submit; a retry carries the same id. Makes submit idempotent. */
+  submissionId: string;
 }
 
 export type WriteResult = { ok: true } | { ok: false; error: string };
@@ -185,6 +193,25 @@ export interface AttorneyView {
   };
 }
 
+/** One changed field, as seen by one attorney. */
+export interface FieldChange {
+  questionId: QuestionId;
+  /** What this attorney last knew. Absent: the field was unanswered then. */
+  previousValue?: AnswerValue;
+  /** Absent: the field is now empty or cleared. */
+  currentValue?: AnswerValue;
+  /** Who made the latest change (never this attorney). */
+  changedBy: { source: 'client' | 'ai' | 'attorney'; actorId: string };
+  changedAt: string;
+}
+
+/** What the attorney portal gets when the attorney opens the case. */
+export interface AttorneyReadView extends AttorneyView {
+  changedSinceLastRead: FieldChange[];
+  /** When this attorney opened the case before; null on the first open. */
+  lastReadAt: string | null;
+}
+
 // ---------------------------------------------------------------------------
 // The service you build
 // ---------------------------------------------------------------------------
@@ -207,6 +234,12 @@ export interface AnswersService {
   // Reads
   getClientView(caseId: CaseId): Promise<ClientView>;
   getAttorneyView(caseId: CaseId): Promise<AttorneyView>;
+
+  /**
+   * The attorney opens the case. Returns the changes since this attorney's last open,
+   * then moves their read marker (same transaction). getAttorneyView never moves it.
+   */
+  openAttorneyView(caseId: CaseId, attorneyId: string): Promise<AttorneyReadView>;
 
   /** Optional. Called when a test ends, for example to release connections. */
   close?(): Promise<void>;
