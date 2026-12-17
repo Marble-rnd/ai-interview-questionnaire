@@ -1,12 +1,7 @@
 """Contracts between the Answers service and the world around it.
 
-FIXED = owned by another team or a vendor. You can't change it.
-YOURS = you may change it (add keys, change shapes) if your design needs it.
-
 The tests drive the service only through the `AnswersService` methods and read it
 only through `get_client_view` / `get_attorney_view`. Keep those working.
-
-Messages are plain dicts (TypedDicts) so you can add keys where a contract is YOURS.
 """
 
 from __future__ import annotations
@@ -25,11 +20,7 @@ AnswerValue = str | int | float | None
 
 
 class AutoSaveRequest(TypedDict):
-    """YOURS. Sent by the client app once per field change, after a short debounce.
-
-    Today the app sends only case_id, question_id and value (see client_app.py).
-    The client app is ours, so you may add keys to this request.
-    """
+    """Sent by the client app once per field change, after a short debounce."""
 
     case_id: CaseId
     question_id: QuestionId
@@ -37,7 +28,7 @@ class AutoSaveRequest(TypedDict):
 
 
 class SubmitRequest(TypedDict):
-    """YOURS. Sent when the client taps "Submit" (first time, or after fixing sent-back answers)."""
+    """Sent when the client taps "Submit" (first time, or after fixing sent-back answers)."""
 
     case_id: CaseId
 
@@ -60,7 +51,7 @@ class Suggestion(TypedDict):
 
 
 class ExtractionCallback(TypedDict):
-    """FIXED. The AI team's extractor reads a document the client uploaded and calls back."""
+    """The AI team's extractor reads a document the client uploaded and calls back."""
 
     extraction_id: str  # one per extraction job; a retried callback carries the same id
     case_id: CaseId
@@ -76,7 +67,7 @@ class ExtractionCallback(TypedDict):
 
 
 class AttorneyEditRequest(TypedDict):
-    """YOURS. The attorney fixes an answer directly."""
+    """The attorney fixes an answer directly."""
 
     case_id: CaseId
     attorney_id: str
@@ -85,7 +76,7 @@ class AttorneyEditRequest(TypedDict):
 
 
 class SendBackRequest(TypedDict):
-    """YOURS. The attorney asks the client to fix specific answers."""
+    """The attorney asks the client to fix specific answers."""
 
     case_id: CaseId
     attorney_id: str
@@ -99,7 +90,7 @@ class SendBackRequest(TypedDict):
 
 
 class DraftRequest(TypedDict):
-    """FIXED. What you send to the drafting service."""
+    """What you send to the drafting service."""
 
     case_id: CaseId
     answers: dict[QuestionId, AnswerValue]  # missing questions render as blank
@@ -107,7 +98,7 @@ class DraftRequest(TypedDict):
 
 
 class DraftAccepted(TypedDict):
-    """FIXED. Returned at once when the drafting service accepts a request."""
+    """Returned at once when the drafting service accepts a request."""
 
     draft_request_id: str
 
@@ -118,7 +109,7 @@ class DraftDocument(TypedDict):
 
 
 class DraftCallback(TypedDict):
-    """FIXED. Called back 1-2 minutes later. Can be delivered more than once and out of order."""
+    """Called back 1-2 minutes later. Can be delivered more than once and out of order."""
 
     draft_request_id: str
     case_id: CaseId
@@ -128,13 +119,13 @@ class DraftCallback(TypedDict):
 
 
 class DraftingClient(Protocol):
-    """FIXED. Client for the drafting service."""
+    """Client for the drafting service."""
 
     def request_draft(self, request: DraftRequest) -> DraftAccepted: ...
 
 
 class AttorneyNotifier(Protocol):
-    """FIXED. Tells the attorney a draft is ready to review ("draft ready" email/push)."""
+    """Tells the attorney a draft is ready to review ("draft ready" email/push)."""
 
     def draft_ready(self, *, case_id: CaseId, draft_request_id: str) -> None: ...
 
@@ -150,7 +141,7 @@ class TimerHandle:
 
 
 class Clock(Protocol):
-    """FIXED. Use this for the current time and for any timer (debounce, batching).
+    """Use this for the current time and for any timer (debounce, batching).
 
     Do not use time.time(), threading.Timer or asyncio sleeps in the service: tests run
     on a virtual clock, and real timers never fire in them. Times are in milliseconds.
@@ -183,7 +174,7 @@ class Questionnaire(TypedDict):
 
 
 # ---------------------------------------------------------------------------
-# Read models. The tests read these. You may add keys; keep these ones.
+# Read models. The tests read these.
 # ---------------------------------------------------------------------------
 
 QuestionnaireStatus = Literal[

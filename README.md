@@ -29,7 +29,6 @@ Your service sits in the middle. Everything around it is simulated, and it behav
 | **Drafting service** | You send answers and get a `draftRequestId` back at once. The documents arrive later by callback. | **1–2 minutes**. Callbacks can **repeat** and arrive **out of order** |
 | **Attorney notifier** | "Draft ready" email or push to the attorney | You decide when to call it |
 
-`src/contracts` marks every contract as **FIXED** (another team or a vendor owns it) or **YOURS** (you may change it). The client app is ours, so you may change what it sends.
 
 ## What you build
 
@@ -37,13 +36,11 @@ The inputs above are given: they are simulated in the repo, and you don't build 
 
 | Part | What it covers |
 |---|---|
-| **Answer store** | Your data model for the answers, in memory. What you keep per answer is your design. |
-| **Writes from three sources** | Accept or reject client saves, AI suggestions and attorney edits. Decide what wins when they disagree. |
+| **Answer store** | Your data model for the answers, in memory. |
+| **Writes from three sources** | Handle client saves, AI suggestions and attorney edits. |
 | **Questionnaire flow** | Submit, send answers back to the client, resubmit. What the client can edit at each step. |
-| **Draft orchestration** | When to ask the drafting service for a draft, what to do with its callbacks, which draft the attorney sees, whether it is up to date, and when to tell the attorney it is ready. |
+| **Draft orchestration** | When to ask the drafting service for a draft, what to do with its callbacks, which draft the attorney sees, and when to tell the attorney it is ready. |
 | **Two read views** | What the client sees, and what the attorney sees. |
-
-If your design needs the client app to send more than it does today, change the client app too.
 
 Out of scope: HTTP, a database, auth, real PDFs and a UI. The service is a module that the tests call directly.
 
@@ -55,7 +52,7 @@ The same exercise exists in two languages. Pick one; the tests are the same.
 |---|---|---|
 | Folder | [`typescript/`](typescript/) | [`python/`](python/) |
 | You build | `src/service.ts` | `src/questionnaire/service.py` |
-| Client app (yours) | `src/client-app.ts` | `src/questionnaire/client_app.py` |
+| Client app | `src/client-app.ts` | `src/questionnaire/client_app.py` |
 | Contracts | `src/contracts.ts` | `src/questionnaire/contracts.py` |
 | Fakes (don't edit) | `src/harness/` | `src/questionnaire/harness/` |
 | Tests | `test/` | `tests/` |
@@ -81,7 +78,7 @@ All tests start red. After every event, the world also checks two promises to th
 
 - Use the injected `clock` for time and timers. Real timers never fire in the tests.
 - Keep state in memory. No database is needed.
-- Change anything marked YOURS. Don't change the fakes or the tests unless we agree on it.
+- Don't change the fakes or the tests unless we agree on it.
 - Explain your choices as you go. We care about your reasoning as much as about green tests.
 
 ## The data

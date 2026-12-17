@@ -1,9 +1,6 @@
 /**
  * Contracts between the Answers service and the world around it.
  *
- * FIXED  = owned by another team or a vendor. You can't change it.
- * YOURS  = you may change it (add fields, change shapes) if your design needs it.
- *
  * The tests drive the service only through `AnswersService` and read it only
  * through `getClientView` / `getAttorneyView`. Keep those signatures working.
  */
@@ -16,22 +13,16 @@ export type AnswerValue = string | number | null;
 // Client app -> Answers service (over a mobile network: delayed, reordered, retried)
 // ---------------------------------------------------------------------------
 
-/**
- * YOURS. Sent by the client app once per field change, after a short debounce.
- * Today the app sends only `caseId`, `questionId` and `value` (see src/client-app.ts).
- * The client app is ours, so you may add fields to this request.
- */
+/** Sent by the client app once per field change, after a short debounce. */
 export interface AutoSaveRequest {
   caseId: CaseId;
   questionId: QuestionId;
   value: AnswerValue;
-  [extra: string]: unknown;
 }
 
-/** YOURS. Sent when the client taps "Submit" (first time, or after fixing sent-back answers). */
+/** Sent when the client taps "Submit" (first time, or after fixing sent-back answers). */
 export interface SubmitRequest {
   caseId: CaseId;
-  [extra: string]: unknown;
 }
 
 export type WriteResult = { ok: true } | { ok: false; error: string };
@@ -40,7 +31,7 @@ export type WriteResult = { ok: true } | { ok: false; error: string };
 // AI extractor -> Answers service (callback; slow, can repeat, can arrive late)
 // ---------------------------------------------------------------------------
 
-/** FIXED. The AI team's extractor reads a document the client uploaded and calls back. */
+/** The AI team's extractor reads a document the client uploaded and calls back. */
 export interface ExtractionCallback {
   /** One per extraction job. A retried callback carries the same id. */
   extractionId: string;
@@ -63,29 +54,27 @@ export interface ExtractionCallback {
 // Attorney portal -> Answers service (direct API calls)
 // ---------------------------------------------------------------------------
 
-/** YOURS. The attorney fixes an answer directly. */
+/** The attorney fixes an answer directly. */
 export interface AttorneyEditRequest {
   caseId: CaseId;
   attorneyId: string;
   questionId: QuestionId;
   value: AnswerValue;
-  [extra: string]: unknown;
 }
 
-/** YOURS. The attorney asks the client to fix specific answers. */
+/** The attorney asks the client to fix specific answers. */
 export interface SendBackRequest {
   caseId: CaseId;
   attorneyId: string;
   questionIds: QuestionId[];
   note: string;
-  [extra: string]: unknown;
 }
 
 // ---------------------------------------------------------------------------
 // Answers service <-> Drafting service (async: 1-2 minutes, callbacks can repeat or reorder)
 // ---------------------------------------------------------------------------
 
-/** FIXED. What you send to the drafting service. */
+/** What you send to the drafting service. */
 export interface DraftRequest {
   caseId: CaseId;
   /** The answers to build the documents from. Missing questions render as blank. */
@@ -94,7 +83,7 @@ export interface DraftRequest {
   metadata?: Record<string, string>;
 }
 
-/** FIXED. Returned at once when the drafting service accepts a request. */
+/** Returned at once when the drafting service accepts a request. */
 export interface DraftAccepted {
   draftRequestId: string;
 }
@@ -105,7 +94,7 @@ export interface DraftDocument {
   text: string;
 }
 
-/** FIXED. Called back 1-2 minutes later. Can be delivered more than once and out of order. */
+/** Called back 1-2 minutes later. Can be delivered more than once and out of order. */
 export interface DraftCallback {
   draftRequestId: string;
   caseId: CaseId;
@@ -114,12 +103,12 @@ export interface DraftCallback {
   metadata?: Record<string, string>;
 }
 
-/** FIXED. Client for the drafting service. */
+/** Client for the drafting service. */
 export interface DraftingClient {
   requestDraft(request: DraftRequest): Promise<DraftAccepted>;
 }
 
-/** FIXED. Tells the attorney a draft is ready to review ("draft ready" email/push). */
+/** Tells the attorney a draft is ready to review ("draft ready" email/push). */
 export interface AttorneyNotifier {
   draftReady(notice: { caseId: CaseId; draftRequestId: string }): Promise<void>;
 }
@@ -129,7 +118,7 @@ export interface AttorneyNotifier {
 // ---------------------------------------------------------------------------
 
 /**
- * FIXED. Use this for the current time and for any timer (debounce, batching).
+ * Use this for the current time and for any timer (debounce, batching).
  * Do not use Date.now(), setTimeout or setInterval in the service: tests run on a
  * virtual clock, and real timers will never fire in them.
  */
@@ -163,7 +152,7 @@ export interface Questionnaire {
 }
 
 // ---------------------------------------------------------------------------
-// Read models. The tests read these. You may add fields; keep these ones.
+// Read models. The tests read these.
 // ---------------------------------------------------------------------------
 
 export type QuestionnaireStatus =

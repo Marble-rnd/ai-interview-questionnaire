@@ -19,7 +19,7 @@ One real case. Every person has a fictional identity; dates, amounts and the cou
   - the 2025 tax return gives **$8,225.75**: last year's W-2 wages of $98,709, divided by 12.
 - `exampleDrafts`: the real drafts the drafting service produced for this case.
 
-The client's own answer for monthly income is **$9,360**. Three sources give three different numbers, and each is right about something. That is normal in intake. Your service has to decide which one the court form shows.
+The client's own answer for monthly income is **$9,360**.
 
 ## `documents/`
 

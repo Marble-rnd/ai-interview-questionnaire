@@ -16,9 +16,9 @@ The service is synchronous: the races come from the order of deliveries on the v
 
 ```
 src/questionnaire/
-  contracts.py        every message, read model and dependency. FIXED vs YOURS is marked.
+  contracts.py        every message, read model and dependency
   service.py          <- you build this (create_answers_service)
-  client_app.py       the client app's save logic. YOURS: you may change what it sends.
+  client_app.py       the client app's save logic
   harness/            the simulated world. Don't edit.
     clock.py          virtual clock: nothing happens until a test advances time
     network.py        delays, reorders and retries client requests

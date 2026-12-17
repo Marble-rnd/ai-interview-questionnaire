@@ -15,9 +15,9 @@ npm run typecheck
 
 ```
 src/
-  contracts.ts        every message, read model and dependency. FIXED vs YOURS is marked.
+  contracts.ts        every message, read model and dependency
   service.ts          <- you build this (createAnswersService)
-  client-app.ts       the client app's save logic. YOURS: you may change what it sends.
+  client-app.ts       the client app's save logic
   harness/            the simulated world. Don't edit.
     clock.ts          virtual clock: nothing happens until a test advances time
     network.ts        delays, reorders and retries client requests

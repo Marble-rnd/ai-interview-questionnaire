@@ -12,10 +12,8 @@ import type {
 /**
  * The save logic of our client app (mobile and web), reduced to what matters here.
  *
- * YOURS: this is our own app, so you may change what it sends (add fields to the
- * requests, keep local state). Keep the per-field debounce: it is how the real app
- * behaves, and the tests type with gaps longer than DEBOUNCE_MS to get one save
- * per change.
+ * Saves are debounced per field: one save goes out DEBOUNCE_MS after the last
+ * keystroke. The tests type with gaps longer than DEBOUNCE_MS to get one save per change.
  */
 export interface ClientTransport {
   autoSave(request: AutoSaveRequest): Promise<WriteResult[]>;
