@@ -31,6 +31,22 @@ Your service sits in the middle. Everything around it is simulated, and it behav
 
 `src/contracts` marks every contract as **FIXED** (another team or a vendor owns it) or **YOURS** (you may change it). The client app is ours, so you may change what it sends.
 
+## What you build
+
+The inputs above are given: they are simulated in the repo, and you don't build them. You build the **Answers service** in the middle:
+
+| Part | What it covers |
+|---|---|
+| **Answer store** | Your data model for the answers, in memory. What you keep per answer is your design. |
+| **Writes from three sources** | Accept or reject client saves, AI suggestions and attorney edits. Decide what wins when they disagree. |
+| **Questionnaire flow** | Submit, send answers back to the client, resubmit. What the client can edit at each step. |
+| **Draft orchestration** | When to ask the drafting service for a draft, what to do with its callbacks, which draft the attorney sees, whether it is up to date, and when to tell the attorney it is ready. |
+| **Two read views** | What the client sees, and what the attorney sees. |
+
+If your design needs the client app to send more than it does today, change the client app too.
+
+Out of scope: HTTP, a database, auth, real PDFs and a UI. The service is a module that the tests call directly.
+
 ## Pick a language
 
 The same exercise exists in two languages. Pick one; the tests are the same.
@@ -70,7 +86,7 @@ All tests start red. After every event, the world also checks two promises to th
 
 ## The data
 
-`data/` holds one real case with every identity replaced: a California agreed divorce with a 14-year-old daughter. The questionnaire has 8 questions that feed the FL-100 (petition) and FL-150 (income and expense declaration) court forms. The AI fixtures come from the client's uploaded payslip and 2025 tax return. See [`data/README.md`](data/README.md).
+`data/` holds one real case with every identity replaced: a California agreed divorce with a 14-year-old daughter. The questionnaire has 8 questions that feed the FL-100 (petition) and FL-150 (income and expense declaration) court forms. The AI fixtures come from the client's uploaded payslip and 2025 tax return. `data/documents/` holds the real tax return and the real FL-100 and FL-150 drafts for context; the tests don't read them. See [`data/README.md`](data/README.md).
 
 ## Confidentiality
 

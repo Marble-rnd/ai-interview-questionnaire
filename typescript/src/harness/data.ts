@@ -16,6 +16,8 @@ export interface CaseData {
     documentId: string;
     documentName: string;
     uploadedAt: string;
+    /** Path under data/ to the real file, or null if it is not in the data set. Context only. */
+    file: string | null;
     extraction: Array<{ questionId: QuestionId; value: AnswerValue; confidence: number; evidence: string }>;
   }>;
 }
