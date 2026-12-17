@@ -1,0 +1,55 @@
+{
+  "caseId": "case_002",
+  "summary": "California agreed divorce with a 14-year-old daughter. The client paid on 2026-09-05 and filled the intake questionnaire on the evening of 2026-09-06, uploading payslips and his 2025 tax return the same night.",
+  "people": {
+    "client": { "id": "client_mateo", "name": "Mateo Lindqvist", "role": "Petitioner" },
+    "opposingParty": { "name": "Elena Simone Nakamura", "role": "Respondent" },
+    "child": { "name": "Dalia Lindqvist" },
+    "attorney": { "id": "atty_dana", "name": "Dana Whitfield" }
+  },
+  "court": "Superior Court of California, County of Monterey",
+  "answersAsFiled": {
+    "marriageDate": "2010-05-23",
+    "separationDate": "2026-08-30",
+    "childFullName": "Dalia Lindqvist",
+    "childBirthDate": "2012-03-13",
+    "parentingTimeSplit": "50% / 50%",
+    "employerName": "Riverbend Family Clinic",
+    "monthlyGrossIncome": 9360,
+    "otherPartyMonthlyIncome": 19496.53
+  },
+  "documents": [
+    {
+      "documentId": "doc_payslip_2026_09_05",
+      "documentName": "Payslip_to_Print_-_Report_Design_09_05_2026.pdf",
+      "uploadedAt": "2026-09-06T22:50:34Z",
+      "extraction": [
+        {
+          "questionId": "employerName",
+          "value": "RIVERBEND FAMILY CLINIC",
+          "confidence": 0.97,
+          "evidence": "Payslip header: employer name"
+        },
+        {
+          "questionId": "monthlyGrossIncome",
+          "value": 8967,
+          "confidence": 0.71,
+          "evidence": "Payslip: gross pay for the last full month (August 2026)"
+        }
+      ]
+    },
+    {
+      "documentId": "doc_tax_return_2025",
+      "documentName": "2025_TaxReturn (1).pdf",
+      "uploadedAt": "2026-09-07T01:05:19Z",
+      "extraction": [
+        {
+          "questionId": "monthlyGrossIncome",
+          "value": 8225.75,
+          "confidence": 0.42,
+          "evidence": "Form 1040 (2025), line 1a wages $98,709, divided by 12"
+        }
+      ]
+    }
+  ]
+}

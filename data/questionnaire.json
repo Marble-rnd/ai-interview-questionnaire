@@ -1,0 +1,26 @@
+{
+  "id": "ca-agreed-divorce-with-children",
+  "version": 1,
+  "title": "California agreed divorce (with children): petition and income details",
+  "questions": [
+    { "id": "marriageDate", "label": "Date of marriage", "type": "date", "form": "FL-100" },
+    { "id": "separationDate", "label": "Date of separation", "type": "date", "form": "FL-100" },
+    { "id": "childFullName", "label": "Child's full name", "type": "text", "form": "FL-100" },
+    { "id": "childBirthDate", "label": "Child's date of birth", "type": "date", "form": "FL-100" },
+    {
+      "id": "parentingTimeSplit",
+      "label": "How is parenting time split today?",
+      "type": "choice",
+      "options": ["50% / 50%", "Mostly with me", "Mostly with the other parent"],
+      "form": "FL-150"
+    },
+    { "id": "employerName", "label": "Your employer", "type": "text", "form": "FL-150" },
+    { "id": "monthlyGrossIncome", "label": "Your gross monthly income (USD)", "type": "money", "form": "FL-150" },
+    {
+      "id": "otherPartyMonthlyIncome",
+      "label": "Your best estimate of the other party's gross monthly income (USD)",
+      "type": "money",
+      "form": "FL-150"
+    }
+  ]
+}

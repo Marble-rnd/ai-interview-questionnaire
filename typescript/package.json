@@ -1,0 +1,23 @@
+{
+  "name": "ai-interview-questionnaire",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interview exercise B: the intake questionnaire Answers service",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:basics": "vitest run test/basics.test.ts",
+    "test:races": "vitest run test/races.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}
